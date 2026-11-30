@@ -1,0 +1,95 @@
+@EShopService_HostAddress = http://localhost:5051
+
+### 1. Pobranie wszystkich produktow
+
+GET {{EShopService_HostAddress}}/api/Product
+Accept: application/json
+
+
+### 2. Dodanie pierwszego produktu
+
+POST {{EShopService_HostAddress}}/api/Product
+Content-Type: application/json
+
+{
+    "name": "Klawiatura",
+    "ean": "5901234567890",
+    "price": 249.99,
+    "stock": 10,
+    "sku": "KB-001",
+    "category": {
+        "id": 1,
+        "name": "Elektronika"
+    }
+}
+
+
+### 3. Dodanie drugiego produktu
+
+POST {{EShopService_HostAddress}}/api/Product
+Content-Type: application/json
+
+{
+    "name": "Mysz komputerowa",
+    "ean": "5901234567891",
+    "price": 149.99,
+    "stock": 20,
+    "sku": "MS-001",
+    "category": {
+        "id": 1,
+        "name": "Elektronika"
+    }
+}
+
+
+### 4. Pobranie wszystkich produktow
+
+GET {{EShopService_HostAddress}}/api/Product
+Accept: application/json
+
+
+### 5. Pobranie produktu o ID 1
+
+GET {{EShopService_HostAddress}}/api/Product/1
+Accept: application/json
+
+
+### 6. Aktualizacja produktu o ID 1
+
+PUT {{EShopService_HostAddress}}/api/Product/1
+Content-Type: application/json
+
+{
+    "name": "Klawiatura mechaniczna",
+    "ean": "5901234567890",
+    "price": 299.99,
+    "stock": 15,
+    "sku": "KB-001",
+    "category": {
+        "id": 1,
+        "name": "Elektronika"
+    }
+}
+
+
+### 7. Sprawdzenie zaktualizowanego produktu
+
+GET {{EShopService_HostAddress}}/api/Product/1
+Accept: application/json
+
+
+### 8. Usuniecie produktu o ID 1
+
+DELETE {{EShopService_HostAddress}}/api/Product/1
+
+
+### 9. Sprawdzenie listy po usunieciu
+
+GET {{EShopService_HostAddress}}/api/Product
+Accept: application/json
+
+
+### 10. Proba pobrania usunietego produktu
+
+GET {{EShopService_HostAddress}}/api/Product/1
+Accept: application/json
