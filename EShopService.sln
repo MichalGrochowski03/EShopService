@@ -5,6 +5,10 @@ VisualStudioVersion = 17.14.37906.3 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EShopService", "EShopService.csproj", "{2BE0586F-1225-47DB-AE31-1224F13B25EF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EShop.Application", "..\EShop.Application\EShop.Application.csproj", "{2DC389F9-BE27-426D-A0DB-D7C04F170084}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EShop.Application.Tests", "..\EShop.Application.Tests\EShop.Application.Tests.csproj", "{2992D7C6-86AA-4988-9BF9-A4F25777104D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +19,14 @@ Global
 		{2BE0586F-1225-47DB-AE31-1224F13B25EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2BE0586F-1225-47DB-AE31-1224F13B25EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2BE0586F-1225-47DB-AE31-1224F13B25EF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2DC389F9-BE27-426D-A0DB-D7C04F170084}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2DC389F9-BE27-426D-A0DB-D7C04F170084}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2DC389F9-BE27-426D-A0DB-D7C04F170084}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2DC389F9-BE27-426D-A0DB-D7C04F170084}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2992D7C6-86AA-4988-9BF9-A4F25777104D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2992D7C6-86AA-4988-9BF9-A4F25777104D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2992D7C6-86AA-4988-9BF9-A4F25777104D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2992D7C6-86AA-4988-9BF9-A4F25777104D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
