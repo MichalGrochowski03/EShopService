@@ -15,10 +15,10 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\EShopService.Sales.Application\EShopService.Sales.Application.csproj" />
-    <ProjectReference Include="..\EShopService.Sales.Domain\EShopService.Sales.Domain.csproj" />
-  </ItemGroup>
+<ItemGroup>
+  <ProjectReference Include="..\..\..\src\Services\Sales\EShopService.Sales.Domain\EShopService.Sales.Domain.csproj" />
+  <ProjectReference Include="..\..\..\src\Services\Sales\EShopService.Sales.Application\EShopService.Sales.Application.csproj" />
+</ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
