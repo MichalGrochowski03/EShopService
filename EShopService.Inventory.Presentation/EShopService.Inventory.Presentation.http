@@ -1,0 +1,6 @@
+@EShopService.Inventory.Presentation_HostAddress = http://localhost:5274
+
+GET {{EShopService.Inventory.Presentation_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

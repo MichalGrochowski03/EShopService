@@ -1,0 +1,98 @@
+@HostAddress = https://localhost:7016
+@OrderId = 0584bbea-b67e-4b5f-aa40-d55c53c1d24f
+
+### 1. Utworzenie zamowienia
+
+POST {{HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+    "customerId": "11111111-1111-1111-1111-111111111111"
+}
+
+### 2. Pobranie zamowienia
+
+GET {{HostAddress}}/api/orders/{{OrderId}}
+Accept: application/json
+
+### 3. Proba zlozenia pustego zamowienia
+
+POST {{HostAddress}}/api/orders/{{OrderId}}/place
+Accept: application/json
+
+### 4. Dodanie produktu z niepoprawna iloscia
+
+POST {{HostAddress}}/api/orders/{{OrderId}}/items
+Content-Type: application/json
+
+{
+    "productId": "22222222-2222-2222-2222-222222222222",
+    "productName": "Mouse",
+    "unitPrice": 100,
+    "quantity": 0
+}
+
+### 5. Dodanie poprawnego produktu
+
+POST {{HostAddress}}/api/orders/{{OrderId}}/items
+Content-Type: application/json
+
+{
+    "productId": "22222222-2222-2222-2222-222222222222",
+    "productName": "Mouse",
+    "unitPrice": 100,
+    "quantity": 2
+}
+
+### 6. Dodanie kolejnej sztuki tego samego produktu
+
+POST {{HostAddress}}/api/orders/{{OrderId}}/items
+Content-Type: application/json
+
+{
+    "productId": "22222222-2222-2222-2222-222222222222",
+    "productName": "Mouse",
+    "unitPrice": 100,
+    "quantity": 1
+}
+
+### 7. Proba zlozenia zamowienia bez dostawy
+
+POST {{HostAddress}}/api/orders/{{OrderId}}/place
+Accept: application/json
+
+### 8. Wybor sposobu dostawy
+
+POST {{HostAddress}}/api/orders/{{OrderId}}/delivery
+Content-Type: application/json
+
+{
+    "deliveryMethod": "Courier"
+}
+
+### 9. Poprawne zlozenie zamowienia
+
+POST {{HostAddress}}/api/orders/{{OrderId}}/place
+Accept: application/json
+
+### 10. Pobranie zlozonego zamowienia
+
+GET {{HostAddress}}/api/orders/{{OrderId}}
+Accept: application/json
+
+### 11. Proba modyfikacji zlozonego zamowienia
+
+POST {{HostAddress}}/api/orders/{{OrderId}}/items
+Content-Type: application/json
+
+{
+    "productId": "33333333-3333-3333-3333-333333333333",
+    "productName": "Keyboard",
+    "unitPrice": 150,
+    "quantity": 1
+}
+
+### 12. Pobranie nieistniejacego zamowienia
+
+GET {{HostAddress}}/api/orders/00000000-0000-0000-0000-000000000000
+Accept: application/json
