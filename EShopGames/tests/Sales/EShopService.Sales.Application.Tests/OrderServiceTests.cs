@@ -1,14 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EShopService.Sales.Application.Repositories;
+﻿using EShopService.Sales.Application.Repositories;
 using EShopService.Sales.Application.Services;
 using EShopService.Sales.Domain.Aggregates;
 using EShopService.Sales.Domain.Enums;
 using EShopService.Sales.Domain.Exceptions;
+using EShopService.Sales.Domain.ValueObjects;
 using Moq;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace EShopService.Sales.Application.Tests;
@@ -48,8 +49,8 @@ public class OrderServiceTests
         _repositoryMock.Verify(
             r => r.SaveAsync(
                 It.Is<Order>(o =>
-                    o.CustomerId == customerId &&
-                    o.Id == result.OrderId),
+                    o.CustomerId.Value == customerId &&
+                    o.Id.Value == result.OrderId),
                 It.IsAny<CancellationToken>()),
             Times.Once());
     }
@@ -62,13 +63,13 @@ public class OrderServiceTests
 
         _repositoryMock
             .Setup(r => r.GetByIdAsync(
-                order.Id,
+                order.Id.Value,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(order);
 
         // Act
         var result = await _sut.AddProductAsync(
-            order.Id,
+            order.Id.Value,
             Guid.NewGuid(),
             "Keyboard",
             150m,
@@ -80,7 +81,7 @@ public class OrderServiceTests
 
         _repositoryMock.Verify(
             r => r.GetByIdAsync(
-                order.Id,
+                order.Id.Value,
                 It.IsAny<CancellationToken>()),
             Times.Once());
 
@@ -125,17 +126,20 @@ public class OrderServiceTests
         // Arrange
         var order = new Order(Guid.NewGuid());
 
-        order.SelectDeliveryMethod("Courier");
+        order.SelectDelivery(
+    new DeliveryOption(
+        DeliveryMethod.Courier,
+        new Money(20m)));
 
         _repositoryMock
             .Setup(r => r.GetByIdAsync(
-                order.Id,
+                order.Id.Value,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(order);
 
         // Act
         await Assert.ThrowsAsync<EmptyOrderException>(() =>
-            _sut.PlaceOrderAsync(order.Id));
+            _sut.PlaceOrderAsync(order.Id.Value));
 
         // Assert
         Assert.Equal(OrderStatus.Draft, order.Status);
@@ -155,16 +159,16 @@ public class OrderServiceTests
 
         _repositoryMock
             .Setup(r => r.GetByIdAsync(
-                order.Id,
+                order.Id.Value,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(order);
 
         // Act
-        var result = await _sut.GetOrderAsync(order.Id);
+        var result = await _sut.GetOrderAsync(order.Id.Value);
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal(order.Id, result!.OrderId);
+        Assert.Equal(order.Id.Value, result!.OrderId);
 
         _repositoryMock.Verify(
             r => r.SaveAsync(
@@ -181,13 +185,13 @@ public class OrderServiceTests
 
         _repositoryMock
             .Setup(r => r.GetByIdAsync(
-                order.Id,
+                order.Id.Value,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(order);
 
         // Act
         var result = await _sut.SelectDeliveryMethodAsync(
-            order.Id, "Courier");
+            order.Id.Value, "Courier");
 
         // Assert
         Assert.Equal("Courier", result.DeliveryMethod);
@@ -206,19 +210,22 @@ public class OrderServiceTests
         var order = new Order(Guid.NewGuid());
 
         order.AddProduct(Guid.NewGuid(), "Mouse", 100m, 2);
-        order.SelectDeliveryMethod("Courier");
+        order.SelectDelivery(
+    new DeliveryOption(
+        DeliveryMethod.Courier,
+        new Money(20m)));
 
         _repositoryMock
             .Setup(r => r.GetByIdAsync(
-                order.Id,
+                order.Id.Value,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(order);
 
         // Act
-        var result = await _sut.PlaceOrderAsync(order.Id);
+        var result = await _sut.PlaceOrderAsync(order.Id.Value);
 
         // Assert
-        Assert.Equal("Placed", result.Status);
+        Assert.Equal("Submitted", result.Status);
 
         _repositoryMock.Verify(
             r => r.SaveAsync(

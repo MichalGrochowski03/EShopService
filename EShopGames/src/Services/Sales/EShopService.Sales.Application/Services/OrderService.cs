@@ -74,7 +74,9 @@ public sealed class OrderService : IOrderService
         var order = await GetExistingOrderOrThrowAsync(
             orderId, cancellationToken);
 
-        order.SelectDeliveryMethod(deliveryMethod);
+        var delivery = DeliveryOptionFactory.Create(deliveryMethod);
+
+        order.SelectDelivery(delivery);
 
         await _orderRepository.SaveAsync(
             order, cancellationToken);
@@ -134,14 +136,14 @@ public sealed class OrderService : IOrderService
     private static OrderDto MapToDto(Order order)
     {
         return new OrderDto(
-            order.Id,
-            order.CustomerId,
+            order.Id.Value,
+            order.CustomerId.Value,
             order.Items
                 .Select(item => new OrderItemDto(
-                    item.ProductId,
+                    item.ProductId.Value,
                     item.ProductName,
-                    item.UnitPrice,
-                    item.Quantity,
+                    item.UnitPrice.Amount,
+                    item.Quantity.Value,
                     item.LineTotal))
                 .ToList(),
             order.DeliveryMethod,

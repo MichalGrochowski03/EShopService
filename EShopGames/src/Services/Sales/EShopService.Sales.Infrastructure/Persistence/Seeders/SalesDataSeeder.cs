@@ -1,10 +1,12 @@
-﻿using System;
+﻿using EShopService.Sales.Application.Services;
+using EShopService.Sales.Domain.Aggregates;
+using EShopService.Sales.Domain.Identifiers;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using EShopService.Sales.Domain.Aggregates;
-using Microsoft.EntityFrameworkCore;
 
 namespace EShopService.Sales.Infrastructure.Persistence.Seeders;
 
@@ -46,7 +48,8 @@ internal sealed class SalesDataSeeder : ISalesDataSeeder
             100m,
             2);
 
-        firstOrder.SelectDeliveryMethod("Courier");
+        firstOrder.SelectDelivery(
+            DeliveryOptionFactory.Create("Courier"));
 
         var secondOrder = new Order(
             Guid.Parse("33333333-3333-3333-3333-333333333333"));

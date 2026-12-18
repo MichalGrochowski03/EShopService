@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EShopService.Sales.Domain.Exceptions;
+﻿using EShopService.Sales.Domain.Exceptions;
+using EShopService.Sales.Domain.Identifiers;
+using EShopService.Sales.Domain.ValueObjects;
 
 namespace EShopService.Sales.Domain.Entities;
 
@@ -11,15 +8,17 @@ public sealed class OrderItem
 {
     public const int MaxQuantityPerLine = 99;
 
-    public Guid ProductId { get; private set; }
+    public ProductId ProductId { get; private set; } = null!;
 
     public string ProductName { get; private set; } = null!;
 
-    public decimal UnitPrice { get; private set; }
+    public Money UnitPrice { get; private set; } = null!;
 
-    public int Quantity { get; private set; }
+    public Quantity Quantity { get; private set; } = null!;
 
-    public decimal LineTotal => UnitPrice * Quantity;
+    public decimal LineTotal =>
+        UnitPrice.Amount * Quantity.Value;
+
     private OrderItem()
     {
     }
@@ -33,10 +32,15 @@ public sealed class OrderItem
         ValidateProduct(productId, productName, unitPrice);
         ValidateQuantity(quantity);
 
-        ProductId = productId;
+        var line = new OrderLine(
+            new ProductId(productId),
+            new Quantity(quantity),
+            new Money(unitPrice));
+
+        ProductId = line.ProductId;
         ProductName = productName.Trim();
-        UnitPrice = unitPrice;
-        Quantity = quantity;
+        UnitPrice = line.UnitPrice;
+        Quantity = line.Quantity;
     }
 
     internal static void ValidateProduct(
@@ -45,20 +49,17 @@ public sealed class OrderItem
         decimal unitPrice)
     {
         if (productId == Guid.Empty)
-        {
             throw new ArgumentException(
                 "ProductId cannot be empty.",
                 nameof(productId));
-        }
 
         if (string.IsNullOrWhiteSpace(productName))
-        {
             throw new ArgumentException(
                 "Product name cannot be empty.",
                 nameof(productName));
-        }
 
-        if (unitPrice <= 0)
+        if (unitPrice <= 0 ||
+            decimal.Round(unitPrice, 2) != unitPrice)
         {
             throw new InvalidPriceException(unitPrice);
         }
@@ -68,18 +69,23 @@ public sealed class OrderItem
     {
         ValidateQuantity(additionalQuantity);
 
-        int newQuantity = Quantity + additionalQuantity;
+        int newQuantity = Quantity.Value + additionalQuantity;
 
         ValidateQuantity(newQuantity);
 
-        Quantity = newQuantity;
+        var line = new OrderLine(
+            ProductId,
+            Quantity,
+            UnitPrice);
+
+        Quantity = line
+            .IncreaseQuantity(new Quantity(additionalQuantity))
+            .Quantity;
     }
 
     private static void ValidateQuantity(int quantity)
     {
         if (quantity < 1 || quantity > MaxQuantityPerLine)
-        {
             throw new InvalidQuantityException(quantity);
-        }
     }
 }

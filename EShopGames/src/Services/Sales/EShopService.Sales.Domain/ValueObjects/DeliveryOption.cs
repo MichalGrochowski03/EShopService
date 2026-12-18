@@ -9,8 +9,13 @@ namespace EShopService.Sales.Domain.ValueObjects;
 
 public sealed record DeliveryOption
 {
-    public DeliveryMethod Method { get; }
-    public Money Fee { get; }
+    public DeliveryMethod Method { get; private set; }
+
+    public Money Fee { get; private set; } = null!;
+
+    private DeliveryOption()
+    {
+    }
 
     public DeliveryOption(DeliveryMethod method, Money fee)
     {

@@ -7,6 +7,7 @@ using EShopService.Sales.Domain.Aggregates;
 using EShopService.Sales.Domain.Enums;
 using EShopService.Sales.Domain.Exceptions;
 using Xunit;
+using EShopService.Sales.Domain.ValueObjects;
 
 namespace EShopService.Sales.Domain.Tests;
 
@@ -22,8 +23,8 @@ public class OrderTests
         var order = new Order(customerId);
 
         // Assert
-        Assert.NotEqual(Guid.Empty, order.Id);
-        Assert.Equal(customerId, order.CustomerId);
+        Assert.NotEqual(Guid.Empty, order.Id.Value);
+        Assert.Equal(customerId, order.CustomerId.Value);
         Assert.Equal(OrderStatus.Draft, order.Status);
         Assert.Empty(order.Items);
     }
@@ -41,8 +42,8 @@ public class OrderTests
         // Assert
         var item = Assert.Single(order.Items);
 
-        Assert.Equal(productId, item.ProductId);
-        Assert.Equal(2, item.Quantity);
+        Assert.Equal(productId, item.ProductId.Value);
+        Assert.Equal(2, item.Quantity.Value);
         Assert.Equal(200m, item.LineTotal);
         Assert.Equal(200m, order.TotalAmount);
     }
@@ -62,7 +63,7 @@ public class OrderTests
         // Assert
         var item = Assert.Single(order.Items);
 
-        Assert.Equal(3, item.Quantity);
+        Assert.Equal(3, item.Quantity.Value);
         Assert.Equal(450m, order.TotalAmount);
     }
 
@@ -121,7 +122,7 @@ public class OrderTests
 
         // Assert
         var item = Assert.Single(order.Items);
-        Assert.Equal(quantity, item.Quantity);
+        Assert.Equal(quantity, item.Quantity.Value);
     }
 
     [Fact]
@@ -139,7 +140,7 @@ public class OrderTests
 
         // Assert
         Assert.Equal(100, exception.AttemptedQuantity);
-        Assert.Equal(99, Assert.Single(order.Items).Quantity);
+        Assert.Equal(99, Assert.Single(order.Items).Quantity.Value);
     }
 
     [Fact]
@@ -149,7 +150,10 @@ public class OrderTests
         var order = new Order(Guid.NewGuid());
 
         // Act
-        order.SelectDeliveryMethod("Courier");
+        order.SelectDelivery(
+    new DeliveryOption(
+        DeliveryMethod.Courier,
+        new Money(20m)));
 
         // Assert
         Assert.Equal("Courier", order.DeliveryMethod);
@@ -160,7 +164,10 @@ public class OrderTests
     {
         // Arrange
         var order = new Order(Guid.NewGuid());
-        order.SelectDeliveryMethod("Courier");
+        order.SelectDelivery(
+    new DeliveryOption(
+        DeliveryMethod.Courier,
+        new Money(20m)));
 
         // Act
         var exception = Assert.Throws<EmptyOrderException>(() =>
@@ -168,7 +175,7 @@ public class OrderTests
 
         // Assert
         Assert.Equal("order.empty", exception.Code);
-        Assert.Equal(order.Id, exception.OrderId);
+        Assert.Equal(order.Id.Value, exception.OrderId);
         Assert.Equal(OrderStatus.Draft, order.Status);
     }
 
@@ -187,7 +194,7 @@ public class OrderTests
 
         // Assert
         Assert.Equal("order.delivery_method_required", exception.Code);
-        Assert.Equal(order.Id, exception.OrderId);
+        Assert.Equal(order.Id.Value, exception.OrderId);
         Assert.Equal(OrderStatus.Draft, order.Status);
     }
 
@@ -198,14 +205,17 @@ public class OrderTests
         var order = new Order(Guid.NewGuid());
 
         order.AddProduct(Guid.NewGuid(), "Mouse", 100m, 2);
-        order.SelectDeliveryMethod("Courier");
+        order.SelectDelivery(
+    new DeliveryOption(
+        DeliveryMethod.Courier,
+        new Money(20m)));
 
         // Act
         order.PlaceOrder();
 
         // Assert
-        Assert.Equal(OrderStatus.Placed, order.Status);
-        Assert.Equal(200m, order.TotalAmount);
+        Assert.Equal(OrderStatus.Submitted, order.Status);
+        Assert.Equal(220m, order.TotalAmount);
     }
 
     [Fact]
@@ -215,7 +225,10 @@ public class OrderTests
         var order = new Order(Guid.NewGuid());
 
         order.AddProduct(Guid.NewGuid(), "Mouse", 100m, 1);
-        order.SelectDeliveryMethod("Courier");
+        order.SelectDelivery(
+    new DeliveryOption(
+        DeliveryMethod.Courier,
+        new Money(20m)));
         order.PlaceOrder();
 
         // Act
@@ -226,7 +239,7 @@ public class OrderTests
 
         // Assert
         Assert.Equal("order.invalid_status", exception.Code);
-        Assert.Equal(OrderStatus.Placed, exception.CurrentStatus);
+        Assert.Equal(OrderStatus.Submitted, exception.CurrentStatus);
         Assert.Equal("AddProduct", exception.AttemptedOperation);
         Assert.Single(order.Items);
     }

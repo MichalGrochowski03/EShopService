@@ -9,7 +9,7 @@ namespace EShopService.Sales.Domain.Enums;
 public enum OrderStatus
 {
     Draft,
-    Placed,
+    Submitted,
     Approved,
     Rejected,
     Paid,

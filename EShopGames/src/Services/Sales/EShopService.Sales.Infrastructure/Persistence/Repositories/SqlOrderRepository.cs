@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using EShopService.Sales.Application.Repositories;
 using EShopService.Sales.Domain.Aggregates;
 using Microsoft.EntityFrameworkCore;
+using EShopService.Sales.Domain.Identifiers;
 
 namespace EShopService.Sales.Infrastructure.Persistence.Repositories;
 
@@ -19,13 +20,18 @@ internal sealed class SqlOrderRepository : IOrderRepository
     }
 
     public async Task<Order?> GetByIdAsync(
-        Guid orderId,
-        CancellationToken cancellationToken = default)
+    Guid orderId,
+    CancellationToken cancellationToken = default)
     {
+        if (orderId == Guid.Empty)
+            return null;
+
+        var typedOrderId = new OrderId(orderId);
+
         return await _dbContext.Orders
             .Include(o => o.Items)
             .FirstOrDefaultAsync(
-                o => o.Id == orderId,
+                o => o.Id == typedOrderId,
                 cancellationToken);
     }
 

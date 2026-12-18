@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using EShopService.Sales.Domain.Entities;
 using EShopService.Sales.Domain.Enums;
 using EShopService.Sales.Domain.Exceptions;
+using EShopService.Sales.Domain.Identifiers;
+using EShopService.Sales.Domain.ValueObjects;
 
 namespace EShopService.Sales.Domain.Aggregates;
 
@@ -13,34 +15,37 @@ public sealed class Order
 {
     private readonly List<OrderItem> _items = new();
 
-    public Guid Id { get; private set;}
+    public OrderId Id { get; private set; } = null!;
 
-    public Guid CustomerId { get; private set; }
+    public CustomerId CustomerId { get; private set; } = null!;
 
     public OrderStatus Status { get; private set; }
 
-    public string? DeliveryMethod { get; private set; }
+    public DeliveryOption? Delivery { get; private set; }
+
+    public string? DeliveryMethod =>
+        Delivery?.Method.ToString();
+
+    public decimal DeliveryFee =>
+        Delivery?.Fee.Amount ?? 0m;
 
     public IReadOnlyCollection<OrderItem> Items =>
         _items.AsReadOnly();
 
+    public decimal? SubmittedTotalAmount { get; private set; }
+
     public decimal TotalAmount =>
-        _items.Sum(item => item.LineTotal);
+        SubmittedTotalAmount ??
+        (_items.Sum(item => item.LineTotal) + DeliveryFee);
 
     private Order()
     {
     }
+
     public Order(Guid customerId)
     {
-        if (customerId == Guid.Empty)
-        {
-            throw new ArgumentException(
-                "CustomerId cannot be empty.",
-                nameof(customerId));
-        }
-
-        Id = Guid.NewGuid();
-        CustomerId = customerId;
+        Id = OrderId.New();
+        CustomerId = new CustomerId(customerId);
         Status = OrderStatus.Draft;
     }
 
@@ -58,7 +63,7 @@ public sealed class Order
             unitPrice);
 
         var existingItem = _items.FirstOrDefault(
-            item => item.ProductId == productId);
+            item => item.ProductId.Value == productId);
 
         if (existingItem is not null)
         {
@@ -75,18 +80,13 @@ public sealed class Order
         _items.Add(newItem);
     }
 
-    public void SelectDeliveryMethod(string deliveryMethod)
+    public void SelectDelivery(DeliveryOption delivery)
     {
-        EnsureDraft(nameof(SelectDeliveryMethod));
+        EnsureDraft(nameof(SelectDelivery));
 
-        if (string.IsNullOrWhiteSpace(deliveryMethod))
-        {
-            throw new ArgumentException(
-                "Delivery method cannot be empty.",
-                nameof(deliveryMethod));
-        }
+        ArgumentNullException.ThrowIfNull(delivery);
 
-        DeliveryMethod = deliveryMethod.Trim();
+        Delivery = delivery;
     }
 
     public void PlaceOrder()
@@ -95,15 +95,109 @@ public sealed class Order
 
         if (_items.Count == 0)
         {
-            throw new EmptyOrderException(Id);
+            throw new EmptyOrderException(Id.Value);
         }
 
-        if (string.IsNullOrWhiteSpace(DeliveryMethod))
+        if (Delivery is null)
         {
-            throw new DeliveryMethodRequiredException(Id);
+            throw new DeliveryMethodRequiredException(Id.Value);
         }
 
-        Status = OrderStatus.Placed;
+        SubmittedTotalAmount = TotalAmount;
+
+        Status = OrderStatus.Submitted;
+    }
+    public void ApproveOrder(
+    OrderId reservationOrderId,
+    IReadOnlyDictionary<ProductId, Quantity> reservedProducts)
+    {
+        EnsureStatus(
+            OrderStatus.Submitted,
+            nameof(ApproveOrder));
+
+        ArgumentNullException.ThrowIfNull(reservedProducts);
+
+        if (reservationOrderId != Id)
+            throw new InvalidOperationException(
+                "Reservation belongs to another order.");
+
+        foreach (var item in _items)
+        {
+            if (!reservedProducts.TryGetValue(
+                    item.ProductId, out var quantity) ||
+                quantity is null ||
+                quantity.Value != item.Quantity.Value)
+            {
+                throw new InvalidOperationException(
+                    "Product reservation is incomplete.");
+            }
+        }
+
+        Status = OrderStatus.Approved;
+    }
+    public void RejectOrder(
+    OrderId reservationOrderId,
+    bool reservationRejected)
+    {
+        EnsureStatus(
+            OrderStatus.Submitted,
+            nameof(RejectOrder));
+
+        if (reservationOrderId != Id || !reservationRejected)
+        {
+            throw new InvalidOperationException(
+                "Reservation rejection is not confirmed.");
+        }
+
+        Status = OrderStatus.Rejected;
+    }
+    public void MarkOrderAsPaid(
+    OrderId paymentOrderId,
+    PaymentId paymentId,
+    Money paymentAmount,
+    bool paymentAccepted)
+    {
+        EnsureStatus(
+            OrderStatus.Approved,
+            nameof(MarkOrderAsPaid));
+
+        ArgumentNullException.ThrowIfNull(paymentId);
+        ArgumentNullException.ThrowIfNull(paymentAmount);
+
+        if (paymentOrderId != Id ||
+            !paymentAccepted ||
+            paymentAmount.Amount != SubmittedTotalAmount ||
+            paymentAmount.Currency != "PLN")
+        {
+            throw new InvalidOperationException(
+                "Payment does not match the order.");
+        }
+
+        Status = OrderStatus.Paid;
+    }
+    public void CancelOrder(
+    OrderId paymentOrderId,
+    PaymentId paymentId,
+    bool paymentRejected)
+    {
+        EnsureStatus(
+            OrderStatus.Approved,
+            nameof(CancelOrder));
+
+        ArgumentNullException.ThrowIfNull(paymentId);
+
+        if (paymentOrderId != Id || !paymentRejected)
+        {
+            throw new InvalidOperationException(
+                "Payment rejection is not confirmed.");
+        }
+
+        Status = OrderStatus.Cancelled;
+    }
+
+    public void EnsureCanBeDeleted()
+    {
+        EnsureDraft("DeleteOrder");
     }
 
     private void EnsureDraft(string operation)
@@ -115,8 +209,15 @@ public sealed class Order
                 operation);
         }
     }
-    public void EnsureCanBeDeleted()
+    private void EnsureStatus(
+    OrderStatus expectedStatus,
+    string operation)
     {
-        EnsureDraft("DeleteOrder");
+        if (Status != expectedStatus)
+        {
+            throw new InvalidOrderStatusException(
+                Status,
+                operation);
+        }
     }
 }
