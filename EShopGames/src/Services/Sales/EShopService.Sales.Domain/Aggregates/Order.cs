@@ -13,9 +13,9 @@ public sealed class Order
 {
     private readonly List<OrderItem> _items = new();
 
-    public Guid Id { get; }
+    public Guid Id { get; private set;}
 
-    public Guid CustomerId { get; }
+    public Guid CustomerId { get; private set; }
 
     public OrderStatus Status { get; private set; }
 
@@ -27,6 +27,9 @@ public sealed class Order
     public decimal TotalAmount =>
         _items.Sum(item => item.LineTotal);
 
+    private Order()
+    {
+    }
     public Order(Guid customerId)
     {
         if (customerId == Guid.Empty)
@@ -111,5 +114,9 @@ public sealed class Order
                 Status,
                 operation);
         }
+    }
+    public void EnsureCanBeDeleted()
+    {
+        EnsureDraft("DeleteOrder");
     }
 }

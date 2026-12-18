@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\EShopService.Sales.Application\EShopService.Sales.Application.csproj" />
     <ProjectReference Include="..\EShopService.Sales.Domain\EShopService.Sales.Domain.csproj" />
+    <ProjectReference Include="..\EShopService.Sales.Infrastructure\EShopService.Sales.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

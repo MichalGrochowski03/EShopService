@@ -33,4 +33,11 @@ public interface IOrderService
     Task<OrderDto> PlaceOrderAsync(
         Guid orderId,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<OrderDto>> GetAllOrdersAsync(
+    CancellationToken cancellationToken = default);
+
+    Task DeleteOrderAsync(
+        Guid orderId,
+        CancellationToken cancellationToken = default);
 }

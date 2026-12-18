@@ -11,15 +11,18 @@ public sealed class OrderItem
 {
     public const int MaxQuantityPerLine = 99;
 
-    public Guid ProductId { get; }
+    public Guid ProductId { get; private set; }
 
-    public string ProductName { get; }
+    public string ProductName { get; private set; } = null!;
 
-    public decimal UnitPrice { get; }
+    public decimal UnitPrice { get; private set; }
 
     public int Quantity { get; private set; }
 
     public decimal LineTotal => UnitPrice * Quantity;
+    private OrderItem()
+    {
+    }
 
     internal OrderItem(
         Guid productId,

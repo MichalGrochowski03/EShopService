@@ -97,6 +97,30 @@ public sealed class OrderService : IOrderService
         return MapToDto(order);
     }
 
+    public async Task<IReadOnlyList<OrderDto>> GetAllOrdersAsync(
+    CancellationToken cancellationToken = default)
+    {
+        var orders = await _orderRepository
+            .GetAllAsync(cancellationToken);
+
+        return orders.Select(MapToDto).ToList();
+    }
+
+    public async Task DeleteOrderAsync(
+        Guid orderId,
+        CancellationToken cancellationToken = default)
+    {
+        var order = await GetExistingOrderOrThrowAsync(
+            orderId,
+            cancellationToken);
+
+        order.EnsureCanBeDeleted();
+
+        await _orderRepository.DeleteAsync(
+            order,
+            cancellationToken);
+    }
+
     private async Task<Order> GetExistingOrderOrThrowAsync(
         Guid orderId,
         CancellationToken cancellationToken)

@@ -1,22 +1,30 @@
-using EShopService.Sales.Application.Repositories;
 using EShopService.Sales.Application.Services;
-using EShopService.Sales.Presentation.Infrastructure;
+using EShopService.Sales.Infrastructure;
+using EShopService.Sales.Infrastructure.Persistence.Seeders;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Rejestracja kontrolerów Web API
 builder.Services.AddControllers();
 
-// Rejestracja zale¿noœci
-builder.Services.AddSingleton<
-    IOrderRepository,
-    InMemoryOrderRepository>();
+builder.Services.AddInfrastructure(
+    builder.Configuration);
 
 builder.Services.AddScoped<
     IOrderService,
     OrderService>();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    await using var scope =
+        app.Services.CreateAsyncScope();
+
+    var seeder = scope.ServiceProvider
+        .GetRequiredService<ISalesDataSeeder>();
+
+    await seeder.SeedAsync();   
+}
 
 app.UseHttpsRedirection();
 

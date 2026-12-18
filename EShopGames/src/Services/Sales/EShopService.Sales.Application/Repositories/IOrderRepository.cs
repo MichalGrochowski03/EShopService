@@ -13,7 +13,14 @@ public interface IOrderRepository
         Guid orderId,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Order>> GetAllAsync(
+        CancellationToken cancellationToken = default);
+
     Task SaveAsync(
+        Order order,
+        CancellationToken cancellationToken = default);
+
+    Task DeleteAsync(
         Order order,
         CancellationToken cancellationToken = default);
 }
